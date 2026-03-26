@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☽☽☽ THREE MOONS INITIATIVE — OFFICIAL PORTAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#020508;
+  --void:#050b12;
+  --panel:#080f18;
+  --panel2:#0a1420;
+  --gold:#c8982a;
+  --gold2:#e8b840;
+  --gold-dim:#6b5218;
+  --moon-blue:#7aa8cc;
+  --moon-pale:#b8d0e8;
+  --moon-glow:#4a88bb;
+  --steel:#2a3a4a;
+  --steel2:#1a2a38;
+  --red:#c02020;
+  --red2:#e03030;
+  --cyan:#20c8e0;
+  --cyan-dim:#0a4858;
+  --white:#e8f0f8;
+  --text:#8ab0cc;
+  --text2:#4a6878;
+  --border-gold:rgba(200,152,42,0.35);
+  --border-steel:rgba(42,58,74,0.8);
+  --border-cyan:rgba(32,200,224,0.25);
+  --glow-gold:0 0 20px rgba(200,152,42,0.4);
+  --glow-moon:0 0 40px rgba(74,136,187,0.3);
+  --glow-red:0 0 16px rgba(192,32,32,0.5);
+  --glow-cyan:0 0 16px rgba(32,200,224,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Rajdhani',sans-serif;font-size:16px;line-height:1.7;overflow-x:hidden;cursor:default}
+
+/* SCANLINES */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9998}
+
+/* NOISE OVERLAY */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9997;opacity:.4}
+
+/* CANVAS */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ══════════════════ TOP STATUS BAR ══════════════════ */
+.statusbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:32px;background:rgba(5,11,18,0.97);border-bottom:1px solid var(--border-gold);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text2)}
+.sb-left{display:flex;gap:24px;align-items:center}
+.sb-right{display:flex;gap:16px;align-items:center}
+.sb-item{display:flex;align-items:center;gap:6px}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow-cyan);animation:pulse-dot 2s ease-in-out infinite}
+.sb-dot.gold{background:var(--gold);box-shadow:var(--glow-gold)}
+.sb-dot.red{background:var(--red);box-shadow:var(--glow-red);animation-delay:.7s}
+.sb-time{color:var(--gold);letter-spacing:.1em}
+@keyframes pulse-dot{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ══════════════════ NAV ══════════════════ */
+nav.mainnav{position:fixed;top:32px;left:0;right:0;z-index:999;height:56px;background:rgba(5,11,18,0.96);border-bottom:1px solid var(--border-steel);display:flex;align-items:center;justify-content:space-between;padding:0 32px;backdrop-filter:blur(12px)}
+.nav-logo{display:flex;align-items:center;gap:14px}
+.nav-logo-symbol{font-size:22px;letter-spacing:.15em;color:var(--gold);text-shadow:var(--glow-gold);font-family:'Orbitron',sans-serif}
+.nav-logo-text{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:.35em;color:var(--white);text-transform:uppercase;line-height:1.3}
+.nav-logo-sub{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text2);letter-spacing:.25em}
+.nav-links{display:flex;gap:2px}
+.nav-links a{font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--text2);text-decoration:none;padding:8px 14px;border:1px solid transparent;transition:all .2s;position:relative}
+.nav-links a:hover{color:var(--gold);border-color:var(--border-gold);background:rgba(200,152,42,0.05)}
+.nav-links a.active{color:var(--gold);border-bottom:2px solid var(--gold)}
+.nav-status{display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);border:1px solid var(--border-cyan);padding:6px 14px}
+.nav-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow-cyan);animation:pulse-dot 1.5s ease-in-out infinite}
+
+/* ══════════════════ HERO ══════════════════ */
+.hero{position:relative;z-index:10;min-height:100vh;padding-top:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+
+/* Gold celestial geometry background */
+.hero-geometry{position:absolute;inset:0;opacity:.18;pointer-events:none}
+
+/* Three moon photography right side */
+.hero-moons-visual{position:absolute;right:-60px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:-20px;opacity:.35;pointer-events:none}
+
+.hero-content{position:relative;z-index:5;max-width:900px;padding:0 32px}
+.hero-eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.5em;color:var(--cyan);margin-bottom:20px;opacity:0;animation:fadeup .8s ease .3s both;display:flex;align-items:center;justify-content:center;gap:16px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:60px;height:1px;background:linear-gradient(to right,transparent,var(--cyan))}
+.hero-eyebrow::after{background:linear-gradient(to left,transparent,var(--cyan))}
+.hero-seal{margin-bottom:28px;opacity:0;animation:fadeup .8s ease .5s both}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,5.5vw,4.2rem);font-weight:900;letter-spacing:.12em;line-height:1.1;text-transform:uppercase;opacity:0;animation:fadeup 1s ease .7s both;margin-bottom:16px}
+.hero-title .line1{color:var(--moon-pale);display:block}
+.hero-title .line2{color:var(--gold);display:block;font-size:.55em;letter-spacing:.4em;margin-top:6px}
+.hero-title .line3{color:var(--moon-blue);display:block;font-size:.32em;letter-spacing:.55em;font-weight:400;margin-top:10px}
+.hero-tagline{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.3em;color:rgba(180,200,220,0.5);border-top:1px solid var(--border-steel);border-bottom:1px solid var(--border-steel);padding:12px 0;margin:24px 0;opacity:0;animation:fadeup .8s ease 1s both}
+.hero-quote{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:300;color:rgba(200,218,236,0.7);font-style:italic;opacity:0;animation:fadeup .8s ease 1.2s both;margin-bottom:32px;letter-spacing:.05em}
+.hero-quote strong{color:var(--moon-pale);font-style:normal}
+.hero-actions{display:flex;gap:16px;justify-content:center;opacity:0;animation:fadeup .8s ease 1.4s both;flex-wrap:wrap}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* BUTTONS */
+.btn-primary{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;text-decoration:none;padding:14px 28px;background:transparent;border:1px solid var(--gold);color:var(--gold);transition:all .25s;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .25s}
+.btn-primary:hover::before{transform:translateX(0)}
+.btn-primary:hover{color:var(--black)}
+.btn-primary span{position:relative;z-index:1}
+.btn-secondary{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;padding:14px 28px;background:transparent;border:1px solid var(--border-steel);color:var(--text);transition:all .25s}
+.btn-secondary:hover{border-color:var(--moon-blue);color:var(--moon-pale)}
+
+/* THREAT STRIP */
+.threat-strip{position:relative;z-index:10;background:rgba(192,32,32,0.08);border-top:1px solid rgba(192,32,32,0.4);border-bottom:1px solid rgba(192,32,32,0.4);padding:10px 32px;display:flex;align-items:center;gap:24px;overflow:hidden}
+.threat-strip::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);box-shadow:var(--glow-red)}
+.ts-label{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:.4em;color:var(--red);white-space:nowrap;display:flex;align-items:center;gap:10px}
+.ts-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:var(--glow-red);animation:pulse-dot 1.5s ease-in-out infinite}
+.ts-scroll{flex:1;overflow:hidden;position:relative}
+.ts-scroll-inner{display:flex;gap:80px;animation:marquee 30s linear infinite;white-space:nowrap;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(192,32,32,0.7);letter-spacing:.15em}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══════════════════ MAIN ══════════════════ */
+main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:80px 32px 120px}
+
+/* SECTION HEADER */
+.sec-header{margin-bottom:48px}
+.sec-tag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.5em;color:var(--cyan);text-transform:uppercase;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sec-tag::before{content:'//';color:var(--cyan-dim)}
+.sec-tag::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border-cyan),transparent);max-width:200px}
+h2{font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,2.8vw,1.9rem);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-bottom:8px}
+h2 span{color:var(--gold)}
+.sec-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:.2em;margin-bottom:36px}
+h3{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin:36px 0 14px;display:flex;align-items:center;gap:10px}
+h3::before{content:'▸';font-size:10px;color:var(--cyan)}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border-steel)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border-steel)}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border-steel)}
+
+/* PANELS */
+.panel{background:var(--panel);padding:28px;transition:background .25s}
+.panel:hover{background:var(--panel2)}
+.panel-border{border:1px solid var(--border-steel)}
+.panel-gold{border:1px solid var(--border-gold)}
+.panel-tag{font-family:'Share Tech Mono',monospace;font-size:8.5px;letter-spacing:.35em;color:var(--cyan);text-transform:uppercase;margin-bottom:10px}
+.panel-title{font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.15em;color:var(--white);margin-bottom:10px}
+.panel p{font-size:14.5px;color:var(--text);line-height:1.7}
+.panel-icon{font-size:28px;margin-bottom:16px;display:block}
+.panel-stat{font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:4px;text-shadow:var(--glow-gold)}
+.panel-stat-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text2);letter-spacing:.3em}
+
+/* DIVIDER */
+.div-line{display:flex;align-items:center;gap:16px;margin:60px 0;color:var(--text2)}
+.div-line::before,.div-line::after{content:'';flex:1;height:1px;background:var(--border-steel)}
+.div-line span{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.4em;white-space:nowrap}
+
+/* THREE MOONS SVG HERO */
+.three-moons-hero{position:relative;display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px}
+
+/* INFOBOX */
+.infobox{border:1px solid var(--border-gold);background:var(--panel);font-size:13px;float:right;clear:right;width:300px;margin:0 0 28px 40px}
+.ib-header{background:rgba(200,152,42,0.1);border-bottom:1px solid var(--border-gold);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.ib-header-title{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:.35em;color:var(--gold);text-transform:uppercase}
+.ib-header-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:var(--glow-gold)}
+.infobox table{width:100%;border-collapse:collapse}
+.infobox tr{border-top:1px solid rgba(42,58,74,0.6)}
+.infobox td{padding:8px 14px;vertical-align:top;line-height:1.5}
+.infobox td:first-child{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text2);letter-spacing:.1em;width:42%;white-space:nowrap}
+.infobox td:last-child{font-size:13px;color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:500}
+.ti{display:inline-flex;align-items:center;gap:6px;color:var(--red2)}
+.ti .d{width:6px;height:6px;border-radius:50%;background:var(--red2);box-shadow:var(--glow-red)}
+
+/* TRACT */
+.tract{border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(200,152,42,0.05),rgba(8,15,24,0));padding:24px 32px;margin:40px 0;position:relative}
+.tract p{font-size:17px;font-style:italic;color:rgba(200,220,240,0.72);font-weight:300;line-height:1.8}
+.tract-src{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(200,152,42,0.5);margin-top:14px;display:block;text-transform:uppercase}
+
+/* DATA TABLE */
+table.dt{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+table.dt thead tr{background:rgba(200,152,42,0.08);border-bottom:1px solid var(--border-gold)}
+table.dt th{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);text-align:left;padding:10px 14px;font-weight:600}
+table.dt td{padding:11px 14px;border-bottom:1px solid rgba(42,58,74,0.5);color:var(--text);vertical-align:top;line-height:1.6}
+table.dt tr:hover td{background:var(--panel2)}
+table.dt td:first-child{font-family:'Orbitron',sans-serif;font-size:11.5px;letter-spacing:.08em;color:var(--moon-pale);white-space:nowrap}
+
+/* PERSONNEL CARDS */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--border-steel);margin:24px 0}
+.pc{background:var(--panel);padding:24px;border-top:2px solid transparent;transition:all .25s;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.pc:hover::before{transform:scaleX(1)}
+.pc:hover{background:var(--panel2)}
+.pc-rank{font-family:'Share Tech Mono',monospace;font-size:8.5px;letter-spacing:.3em;color:var(--cyan);margin-bottom:6px;text-transform:uppercase}
+.pc-name{font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.1em;color:var(--white);margin-bottom:4px}
+.pc-div{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border-steel)}
+.pc p{font-size:13.5px;color:var(--text);line-height:1.65}
+
+/* QUOTE BLOCK */
+.qb{background:rgba(10,20,32,0.8);border-left:2px solid var(--moon-blue);padding:12px 18px;margin-top:12px;font-style:italic;font-size:13.5px;color:rgba(180,200,220,0.55);line-height:1.6}
+.qb cite{display:block;font-style:normal;font-family:'Share Tech Mono',monospace;font-size:8.5px;letter-spacing:.2em;color:rgba(200,152,42,0.45);margin-top:6px;text-transform:uppercase}
+
+/* WEAPON/TECH CARDS */
+.tech-card{background:var(--panel);border:1px solid var(--border-steel);padding:0;overflow:hidden;transition:border-color .25s}
+.tech-card:hover{border-color:var(--border-gold)}
+.tc-header{background:rgba(200,152,42,0.07);border-bottom:1px solid var(--border-steel);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.tc-title{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.2em;color:var(--white);text-transform:uppercase}
+.tc-class{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.25em;color:var(--cyan);text-transform:uppercase}
+.tc-body{padding:18px}
+.tc-body p{font-size:13.5px;color:var(--text);line-height:1.65;margin:0}
+.tc-specs{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap}
+.tc-spec{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.15em;color:var(--text2);border:1px solid var(--border-steel);padding:3px 8px;text-transform:uppercase}
+.tc-spec span{color:var(--gold)}
+
+/* SCP LIST */
+.scp-list{border:1px solid var(--border-steel);margin:20px 0}
+.scp-item{display:grid;grid-template-columns:160px 1fr;border-bottom:1px solid var(--border-steel);transition:background .2s}
+.scp-item:last-child{border-bottom:none}
+.scp-item:hover{background:var(--panel2)}
+.scp-num{font-family:'Orbitron',sans-serif;font-size:11.5px;letter-spacing:.08em;color:var(--gold);padding:14px 16px;border-right:1px solid var(--border-steel);display:flex;align-items:flex-start}
+.scp-body{padding:14px 18px;font-size:13.5px;color:var(--text);line-height:1.65}
+.scp-body em{color:var(--text2);font-size:12.5px;display:block;margin-top:4px;font-style:italic}
+
+/* WARNING */
+.warn{border:1px solid rgba(192,32,32,0.4);background:rgba(192,32,32,0.05);padding:18px 24px;display:flex;gap:16px;align-items:flex-start;margin:24px 0}
+.wi{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--red2);flex-shrink:0;letter-spacing:.1em}
+.warn p{font-size:14px;color:rgba(220,160,120,0.82);line-height:1.65;margin:0}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border-steel);border:1px solid var(--border-gold);margin:32px 0}
+
+/* JALAKARA BOX */
+.jbox{border:1px solid var(--border-gold);background:linear-gradient(135deg,rgba(200,152,42,0.04),var(--panel));padding:28px;margin:28px 0;position:relative;overflow:hidden}
+.jbox::after{content:'☽☽☽';position:absolute;top:16px;right:24px;font-size:36px;letter-spacing:.3em;color:rgba(200,152,42,0.08);pointer-events:none;font-family:'Orbitron',sans-serif}
+
+/* FOOTNOTES */
+.fns{border-top:1px solid var(--border-steel);padding-top:32px;margin-top:60px}
+.fn{display:flex;gap:14px;margin-bottom:10px;font-size:13.5px;color:var(--text2);line-height:1.65;font-family:'Rajdhani',sans-serif}
+.fn-n{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--gold);min-width:22px;flex-shrink:0;padding-top:3px}
+
+/* FOOTER */
+footer{position:relative;z-index:10;background:var(--void);border-top:1px solid var(--border-gold);padding:40px 32px}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.footer-logo{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.4em;color:var(--gold)}
+.footer-logo span{display:block;font-size:22px;letter-spacing:.2em;margin-bottom:4px}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--text2);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.footer-links a:hover{color:var(--gold)}
+.footer-right{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--text2);text-align:right;line-height:1.8}
+
+/* CLEARFIX */
+.cf::after{content:'';display:table;clear:both}
+
+/* SEAL SVG */
+.scp-seal,.tmi-seal{flex-shrink:0}
+
+/* SECTION DIVIDER */
+section{margin-bottom:90px}
+
+/* HOVER GLOW PANELS */
+.glow-hover{transition:box-shadow .3s}
+.glow-hover:hover{box-shadow:inset 0 0 30px rgba(200,152,42,0.04),0 0 30px rgba(200,152,42,0.06)}
+
+@media(max-width:768px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .infobox{float:none;width:100%;margin:0 0 28px}
+  .scp-item{grid-template-columns:1fr}
+  .scp-num{border-right:none;border-bottom:1px solid var(--border-steel)}
+  nav.mainnav .nav-links{display:none}
+  .hero-title{font-size:clamp(1.5rem,7vw,2.5rem)}
+}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-left">
+    <div class="sb-item"><div class="sb-dot gold"></div><span>CORBENIC UPLINK ACTIVE</span></div>
+    <div class="sb-item"><div class="sb-dot"></div><span>DIMENSIONAL APERTURE NOMINAL</span></div>
+    <div class="sb-item"><div class="sb-dot red"></div><span>THREAT LEVEL: ORANGE</span></div>
+  </div>
+  <div class="sb-right">
+    <span>GOI-4019</span>
+    <span class="sb-time" id="clk">--:--:-- UTC</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="mainnav">
+  <div class="nav-logo">
+    <div class="nav-logo-symbol">☽☽☽</div>
+    <div>
+      <div class="nav-logo-text">Three Moons Initiative</div>
+      <div class="nav-logo-sub">OFFICIAL DIMENSIONAL PORTAL — GOI-4019</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#origins">Origins</a>
+    <a href="#jalakara">JALAKÅRA</a>
+    <a href="#structure">Structure</a>
+    <a href="#arsenal">Arsenal</a>
+    <a href="#personnel">Personnel</a>
+    <a href="#scps">Cross-Refs</a>
+  </div>
+  <div class="nav-status">TREATY ACTIVE · CAGNAZZO</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <!-- Animated celestial geometry -->
+  <svg class="hero-geometry" viewBox="0 0 1400 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <style>
+        .geo-ring{fill:none;stroke:#c8982a;stroke-width:0.8}
+        .geo-spin1{animation:spin 80s linear infinite}
+        .geo-spin2{animation:spin 120s linear infinite reverse}
+        .geo-spin3{animation:spin 50s linear infinite}
+        @keyframes spin{from{transform-origin:center center;transform:rotate(0deg)}to{transform-origin:center center;transform:rotate(360deg)}}
+      </style>
+    </defs>
+    <!-- Left celestial wheel -->
+    <g transform="translate(260,400)">
+      <circle class="geo-ring" r="180"/>
+      <circle class="geo-ring" r="140"/>
+      <circle class="geo-ring" r="100"/>
+      <g class="geo-spin1">
+        <line x1="-180" y1="0" x2="180" y2="0" stroke="#c8982a" stroke-width="0.5" opacity="0.4"/>
+        <line x1="0" y1="-180" x2="0" y2="180" stroke="#c8982a" stroke-width="0.5" opacity="0.4"/>
+        <line x1="-127" y1="-127" x2="127" y2="127" stroke="#c8982a" stroke-width="0.5" opacity="0.4"/>
+        <line x1="127" y1="-127" x2="-127" y2="127" stroke="#c8982a" stroke-width="0.5" opacity="0.4"/>
+        <!-- spokes -->
+        <line x1="0" y1="-140" x2="0" y2="-180" stroke="#c8982a" stroke-width="1.2"/>
+        <line x1="0" y1="140" x2="0" y2="180" stroke="#c8982a" stroke-width="1.2"/>
+        <line x1="-140" y1="0" x2="-180" y2="0" stroke="#c8982a" stroke-width="1.2"/>
+        <line x1="140" y1="0" x2="180" y2="0" stroke="#c8982a" stroke-width="1.2"/>
+      </g>
+      <!-- Crescent moon shape -->
+      <g class="geo-spin2">
+        <circle r="65" fill="none" stroke="#c8982a" stroke-width="1.2"/>
+        <circle cx="22" cy="0" r="52" fill="none" stroke="#c8982a" stroke-width="0.8" opacity="0.6"/>
+      </g>
+      <!-- Dot ring -->
+      <g class="geo-spin3">
+        <circle cx="100" cy="0" r="3" fill="#c8982a" opacity="0.7"/>
+        <circle cx="-100" cy="0" r="3" fill="#c8982a" opacity="0.7"/>
+        <circle cx="0" cy="100" r="3" fill="#c8982a" opacity="0.7"/>
+        <circle cx="0" cy="-100" r="3" fill="#c8982a" opacity="0.7"/>
+        <circle cx="70.7" cy="70.7" r="2" fill="#c8982a" opacity="0.5"/>
+        <circle cx="-70.7" cy="70.7" r="2" fill="#c8982a" opacity="0.5"/>
+        <circle cx="70.7" cy="-70.7" r="2" fill="#c8982a" opacity="0.5"/>
+        <circle cx="-70.7" cy="-70.7" r="2" fill="#c8982a" opacity="0.5"/>
+      </g>
+      <!-- Outer dashed ring -->
+      <circle r="175" fill="none" stroke="#c8982a" stroke-width="0.6" stroke-dasharray="8,12" opacity="0.4"/>
+    </g>
+    <!-- Small ring cluster mid -->
+    <g transform="translate(680,200)" opacity="0.6">
+      <circle r="50" fill="none" stroke="#c8982a" stroke-width="0.6"/>
+      <circle r="35" fill="none" stroke="#c8982a" stroke-width="0.6"/>
+      <circle cx="30" cy="0" r="25" fill="none" stroke="#c8982a" stroke-width="0.5" opacity="0.5"/>
+    </g>
+    <g transform="translate(500,600)" opacity="0.35">
+      <circle r="80" fill="none" stroke="#c8982a" stroke-width="0.5"/>
+      <circle r="55" fill="none" stroke="#c8982a" stroke-width="0.5"/>
+    </g>
+  </svg>
+
+  <!-- Three moon photo representations -->
+  <div style="position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;opacity:0.28;pointer-events:none;gap:-30px">
+    <svg viewBox="0 0 240 240" width="260" style="margin-right:-60px;opacity:.7">
+      <defs>
+        <radialGradient id="ph1" cx="42%" cy="38%"><stop offset="0%" stop-color="#d0e0f0"/><stop offset="35%" stop-color="#7a9ab8"/><stop offset="65%" stop-color="#3a5870"/><stop offset="100%" stop-color="#102030"/></radialGradient>
+        <radialGradient id="craterG" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(0,0,0,0.4)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+      </defs>
+      <circle cx="120" cy="120" r="115" fill="url(#ph1)"/>
+      <circle cx="80" cy="90" r="18" fill="url(#craterG)"/>
+      <circle cx="150" cy="70" r="12" fill="url(#craterG)"/>
+      <circle cx="60" cy="150" r="22" fill="url(#craterG)"/>
+      <circle cx="170" cy="155" r="9" fill="url(#craterG)"/>
+      <circle cx="115" cy="130" r="14" fill="url(#craterG)"/>
+    </svg>
+    <svg viewBox="0 0 200 200" width="220">
+      <defs><radialGradient id="ph2" cx="42%" cy="38%"><stop offset="0%" stop-color="#c0d4e8"/><stop offset="40%" stop-color="#6888a8"/><stop offset="70%" stop-color="#283848"/><stop offset="100%" stop-color="#081420"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="96" fill="url(#ph2)"/>
+      <circle cx="65" cy="80" r="14" fill="url(#craterG)"/>
+      <circle cx="130" cy="65" r="9" fill="url(#craterG)"/>
+      <circle cx="50" cy="130" r="18" fill="url(#craterG)"/>
+      <circle cx="140" cy="130" r="7" fill="url(#craterG)"/>
+      <!-- terminator shadow -->
+      <circle cx="120" cy="100" r="96" fill="rgba(0,10,20,0.5)"/>
+    </svg>
+    <svg viewBox="0 0 160 160" width="170" style="margin-left:-50px;opacity:.65">
+      <defs><radialGradient id="ph3" cx="42%" cy="38%"><stop offset="0%" stop-color="#a8c0d8"/><stop offset="40%" stop-color="#506880"/><stop offset="100%" stop-color="#081420"/></radialGradient></defs>
+      <circle cx="80" cy="80" r="76" fill="url(#ph3)"/>
+      <!-- heavy shadow on right = crescent -->
+      <circle cx="100" cy="80" r="76" fill="rgba(0,8,18,0.65)"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">OFFICIAL DIMENSIONAL PORTAL — CLASSIFIED ACCESS — GOI-4019</p>
+
+    <!-- TMI Seal SVG -->
+    <div class="hero-seal">
+      <svg viewBox="0 0 160 160" width="110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sglow" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(200,152,42,0.15)"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+        </defs>
+        <!-- outer rings -->
+        <circle cx="80" cy="80" r="74" fill="none" stroke="#c8982a" stroke-width="1.2" opacity="0.6"/>
+        <circle cx="80" cy="80" r="68" fill="none" stroke="#c8982a" stroke-width="0.6" opacity="0.35"/>
+        <circle cx="80" cy="80" r="58" fill="none" stroke="#c8982a" stroke-width="0.8" opacity="0.5"/>
+        <circle cx="80" cy="80" r="74" fill="url(#sglow)"/>
+        <!-- tick marks -->
+        <g stroke="#c8982a" stroke-width="1" opacity="0.5">
+          <line x1="80" y1="6" x2="80" y2="14"/>
+          <line x1="80" y1="146" x2="80" y2="154"/>
+          <line x1="6" y1="80" x2="14" y2="80"/>
+          <line x1="146" y1="80" x2="154" y2="80"/>
+          <line x1="27.6" y1="27.6" x2="33.3" y2="33.3"/>
+          <line x1="126.7" y1="126.7" x2="132.4" y2="132.4"/>
+          <line x1="27.6" y1="132.4" x2="33.3" y2="126.7"/>
+          <line x1="126.7" y1="33.3" x2="132.4" y2="27.6"/>
+        </g>
+        <!-- Three moon phases -->
+        <!-- Moon 1 - full -->
+        <circle cx="80" cy="80" r="0" fill="none"/>
+        <circle cx="54" cy="80" r="18" fill="#b8cfe0"/>
+        <circle cx="59" cy="80" r="15" fill="rgba(0,8,20,0.35)"/>
+        <!-- Moon 2 - gibbous -->
+        <circle cx="80" cy="80" r="14" fill="#a0bcd4"/>
+        <!-- Moon 3 - crescent -->
+        <circle cx="108" cy="80" r="11" fill="#8aaec8"/>
+        <circle cx="113" cy="80" r="9" fill="rgba(0,8,20,0.7)"/>
+        <!-- crosshair lines -->
+        <line x1="80" y1="58" x2="80" y2="68" stroke="#c8982a" stroke-width="0.8" opacity="0.5"/>
+        <line x1="80" y1="92" x2="80" y2="102" stroke="#c8982a" stroke-width="0.8" opacity="0.5"/>
+        <!-- bottom text arc placeholder dots -->
+        <circle cx="68" cy="147" r="1.5" fill="#c8982a" opacity="0.5"/>
+        <circle cx="80" cy="149" r="1.5" fill="#c8982a" opacity="0.5"/>
+        <circle cx="92" cy="147" r="1.5" fill="#c8982a" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1">Three Moons Initiative</span>
+      <span class="line2">☽ &nbsp; ☽ &nbsp; ☽</span>
+      <span class="line3">Humanity Defense Corps &nbsp;·&nbsp; Corbenic Command &nbsp;·&nbsp; Dimensional Operations</span>
+    </h1>
+    <p class="hero-tagline">THIS IS NOT AN INVITATION &nbsp;·&nbsp; IT IS A DETERMINATION OF YOU &nbsp;·&nbsp; THREE MOONS SHALL RISE</p>
+    <p class="hero-quote">You are <strong>watched.</strong> You are <strong>protected.</strong> You are <strong>loved.</strong></p>
+    <div class="hero-actions">
+      <a href="#overview" class="btn-primary"><span>Access Overview</span></a>
+      <a href="#arsenal" class="btn-secondary">View Arsenal</a>
+      <a href="#personnel" class="btn-secondary">Command Staff</a>
+    </div>
+  </div>
+</section>
+
+<!-- THREAT STRIP -->
+<div class="threat-strip">
+  <div class="ts-label">THREAT LEVEL ORANGE</div>
+  <div class="ts-scroll">
+    <div class="ts-scroll-inner">
+      <span>TREATY OF CAGNAZZO: ACTIVE</span>
+      <span>DIMENSIONAL APERTURE: NOMINAL</span>
+      <span>CORBENIC UPLINK: SECURE</span>
+      <span>HDC DEPLOYMENT STATUS: STANDBY</span>
+      <span>SCP FOUNDATION LIAISON: CONNECTED — SITE-19</span>
+      <span>MULTIVERSAL ITERATION 2N: MONITORED</span>
+      <span>STRIDER ACTIVITY: SUPPRESSED</span>
+      <span>JALAKÅRA STATUS: ACTIVE — THE IMPENETRABLE</span>
+      <span>TREATY OF CAGNAZZO: ACTIVE</span>
+      <span>DIMENSIONAL APERTURE: NOMINAL</span>
+      <span>CORBENIC UPLINK: SECURE</span>
+      <span>HDC DEPLOYMENT STATUS: STANDBY</span>
+      <span>SCP FOUNDATION LIAISON: CONNECTED — SITE-19</span>
+      <span>MULTIVERSAL ITERATION 2N: MONITORED</span>
+      <span>STRIDER ACTIVITY: SUPPRESSED</span>
+      <span>JALAKÅRA STATUS: ACTIVE — THE IMPENETRABLE</span>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- STATS ROW -->
+<div class="stats-row">
+  <div class="panel" style="text-align:center;padding:24px">
+    <div class="panel-stat">14,000</div>
+    <div class="panel-stat-label">YEARS OPERATIONAL</div>
+  </div>
+  <div class="panel" style="text-align:center;padding:24px">
+    <div class="panel-stat" style="color:var(--moon-blue)">3</div>
+    <div class="panel-stat-label">CORBENIC MOONS</div>
+  </div>
+  <div class="panel" style="text-align:center;padding:24px">
+    <div class="panel-stat" style="color:var(--cyan)">2N+</div>
+    <div class="panel-stat-label">ITERATIONS MONITORED</div>
+  </div>
+  <div class="panel" style="text-align:center;padding:24px">
+    <div class="panel-stat" style="color:var(--red2)">XK</div>
+    <div class="panel-stat-label">TREATY BREACH CLASS</div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="sec-header">
+    <div class="sec-tag">GROUP OF INTEREST 4019</div>
+    <h2>Organization <span>Overview</span></h2>
+    <div class="sec-sub">EXTRADIMENSIONAL SOVEREIGN AUTHORITY — CORBENIC, SCP-2922-C</div>
+  </div>
+
+  <div class="infobox">
+    <div class="ib-header"><div class="ib-header-dot"></div><div class="ib-header-title">☽☽☽ Initiative — GOI-4019</div></div>
+    <table>
+      <tr><td>Designation</td><td>Three Moons Initiative</td></tr>
+      <tr><td>GOI No.</td><td>4019</td></tr>
+      <tr><td>AKAs</td><td>☽☽☽ Initiative, Children of JALAKÅRA, Durakh-Naùu, Lunar Dawn Initiative</td></tr>
+      <tr><td>Threat Level</td><td><span class="ti"><span class="d"></span> Orange</span></td></tr>
+      <tr><td>Headquarters</td><td>SCP-2922-C (Corbenic)</td></tr>
+      <tr><td>Operations</td><td>Corbenic, Earth (MI-2N), Fictional Narratives</td></tr>
+      <tr><td>Founded</td><td>~14,000 years ago</td></tr>
+      <tr><td>President</td><td>Girard S. Niang (Eternal)</td></tr>
+      <tr><td>Patron</td><td>JALAKÅRA — The Great Weaver</td></tr>
+      <tr><td>Military</td><td>Humanity Defense Corps</td></tr>
+      <tr><td>Treaty</td><td>Treaty of Cagnazzo — SCP Foundation</td></tr>
+    </table>
+  </div>
+
+  <div class="cf">
+    <div class="tract">
+      <p>We are not asking you to believe this story. Indeed, skepticism is a sign of a healthy mind. All of us were like you once — with all our biases and science and religions. You may keep your preconceived notions, for now. All we ask is that you remember what you have read here. And when your time comes, when you close your eyes in this world and open them to three moons in a sky of green — you will remember who your guardian angels are. And join us.</p>
+      <span class="tract-src">☽☽☽ Initiative Recruitment Tract · Collected — Baltimore, MD</span>
+    </div>
+
+    <p>The Three Moons Initiative is an <strong>extradimensional human sovereign state</strong> based in SCP-2922-C — the afterlife dimension known as Corbenic. Originally descended from an alternate-timeline SCP Foundation, the Initiative has governed human colonization of the afterlife for approximately 14,000 years while simultaneously operating as a self-appointed guardian force for the human species across multiple dimensional iterations of Earth.</p>
+
+    <p>Through its judicial body, the <strong>Perdition Committee</strong>, the sins of newly deceased are judged by two-thirds majority vote. Through its military arm, the <strong>Humanity Defense Corps (HDC)</strong>, it conducts covert multi-dimensional intervention — regardless of local consent or geopolitical consequence.</p>
+
+    <h3>Dimensional Constraint</h3>
+    <p>Organic matter cannot exit Corbenic. All Initiative presence in our dimension is conducted via <strong>drones, autonomous walkers, and remote-operated weapons platforms</strong> deployed through a dimensional aperture on the far side of Earth's Moon. These assets are operated live from Corbenic by HDC pilots and tactical operators.</p>
+
+    <div class="warn">
+      <div class="wi">⚠ THREAT NOTE</div>
+      <p>While Initiative personnel sincerely believe they act in humanity's best interests, their <em>disproportionately high military capacity relative to our dimension</em>, combined with poor communication protocols, institutional bureaucracy, and willingness to act unilaterally, has made them a significant ongoing liability. Breach of the Treaty of Cagnazzo is to be escalated as a potential <strong>XK-class end-of-the-world scenario</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"><span>// ORIGINS · HISTORY · CONFLICT</span></div>
+
+<!-- ORIGINS -->
+<section id="origins">
+  <div class="sec-header">
+    <div class="sec-tag">HISTORICAL RECORD</div>
+    <h2>Origins &amp; The <span>Harvesting Wars</span></h2>
+    <div class="sec-sub">FOUNDING EVENT · FIRST CONTACT · DIMENSIONAL DISPLACEMENT</div>
+  </div>
+
+  <p>The Initiative did not begin as a colonial project. It began as a desperate act of survival. In an alternate timeline, SCP Foundation Base-198 faced an unstoppable Apollyon-class anomaly when Sarkic cultists accidentally summoned SCP-37238 rather than Grand Karcist Ion — triggering an irreversible XK-class cascade.</p>
+
+  <p>With annihilation imminent, <strong>Site Director Girard Niang</strong> broke containment protocol and activated SCP-3319 — an experimental planetary relocation device — intending to teleport Earth to a safe coordinate in space. Instead, SCP-3319 transported the entire planet to <strong>Corbenic</strong>. Earth became Corbenic's third moon. Two other deceased Earths already hung in the sky above.</p>
+
+  <div class="grid-2" style="margin:32px 0">
+    <div class="panel panel-gold glow-hover">
+      <div class="panel-tag">First Harvesting War</div>
+      <div class="panel-title">The Strider Invasion</div>
+      <p>Upon arrival, humans were immediately attacked by SCP-PC-003 "Strider" entities — predatory native lifeforms of Corbenic with overwhelming physical capability. Over 20 years, Niang led the Foundation remnants, surviving governments, and armed civilians in a grinding attrition war to reclaim the surface. The Striders were repelled. Niang became Eternal President.</p>
+    </div>
+    <div class="panel panel-gold glow-hover">
+      <div class="panel-tag">The Covenant of JALAKÅRA</div>
+      <div class="panel-title">Birth of the Initiative</div>
+      <p>Following the war, Corbenic's native deity JALAKÅRA — impressed by human tenacity and a natural enemy of the Striders — offered humanity formal patronage: protection, integration, and power in exchange for worship and servitude. The humans accepted. The Foundation was reborn as the <strong>Lunar Dawn Initiative</strong>, later renamed through each subsequent war until settling on ☽☽☽ Initiative after the Third Harvesting War.</p>
+    </div>
+  </div>
+
+  <h3>Conflict Timeline</h3>
+  <table class="dt">
+    <thead><tr><th>Conflict</th><th>Outcome</th><th>Designation Change</th></tr></thead>
+    <tbody>
+      <tr><td>SCP-37238 Event</td><td>XK cascade in alternate timeline. Earth teleported to Corbenic via SCP-3319. Earth becomes third moon.</td><td>Foundation → Lunar Dawn Initiative</td></tr>
+      <tr><td>First Harvesting War</td><td>Strider invasion repelled over 20 years. Niang becomes Eternal President. JALAKÅRA covenant signed.</td><td>Lunar Dawn → ☽ Initiative</td></tr>
+      <tr><td>Second Harvesting War</td><td>Circumstances partially classified. Significant HDC expansion.</td><td>☽ Initiative → ☽☽ Initiative</td></tr>
+      <tr><td>Third Harvesting War</td><td>Third moon symbol formally adopted. Current organizational structure codified.</td><td>☽☽ Initiative → ☽☽☽ Initiative</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="div-line"><span>// PATRON DEITY · JALAKÅRA</span></div>
+
+<!-- JALAKARA -->
+<section id="jalakara">
+  <div class="sec-header">
+    <div class="sec-tag">ENTITY PROFILE — SCP-PC-005</div>
+    <h2>JALAKÅRA — <span>The Great Weaver</span></h2>
+    <div class="sec-sub">ARCH-DRUDGEON · SEVENTH PRINCE OF CORBENIC · THE HOLY SPONSOR</div>
+  </div>
+
+  <div class="jbox">
+    <p>JALAKÅRA is a reality-bending entity native to Corbenic and a natural predator of the Striders. Recovered Initiative documentation across multiple dimensions consistently depicts JALAKÅRA as a <strong>colossal spider bearing a human face and beard</strong>. The entity resides in "The Impenetrable" — a web-fortress located thousands of lightyears above Corbenic's sky, unreachable by conventional means.</p>
+
+    <p style="margin-top:16px">Only two parties are permitted to directly address JALAKÅRA: the <strong>Central Cabal</strong> and <strong>Eternal President Niang</strong>. The deity maintains direct involvement in Initiative governance — most notably through mandatory annual <em>"humbling sessions"</em> administered to Niang: a classified procedure involving extreme physical and psychological conditioning designed to destroy the ego and enforce complete humility. Before their exposure, media accused Niang of authoritarianism. Afterward, they accused him of ineptitude.</p>
+
+    <div class="qb" style="margin-top:20px">
+      "They had it coming."
+      <cite>— JALAKÅRA · Re: SCP-4839</cite>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"><span>// ARSENAL · WEAPONS · COMMUNICATIONS · ARMOR</span></div>
+
+<!-- ARSENAL -->
+<section id="arsenal">
+  <div class="sec-header">
+    <div class="sec-tag">HUMANITY DEFENSE CORPS — EQUIPMENT DOSSIER</div>
+    <h2>HDC <span>Arsenal &amp; Technology</span></h2>
+    <div class="sec-sub">REMOTE-OPERATED WEAPONS PLATFORMS · DIMENSIONAL DRONE UNITS · COMMUNICATIONS GRID</div>
+  </div>
+
+  <p>All HDC hardware operates in our dimension via remote uplink from Corbenic — organic personnel cannot cross the dimensional boundary. The Psychotronics Division designs, manufactures, and maintains the full spectrum of Initiative assets. What arrives through the lunar aperture is among the most advanced machine-warfare technology in any monitored dimension.</p>
+
+  <h3>Weapons Platforms</h3>
+  <div class="grid-2" style="margin:20px 0">
+    <div class="tech-card">
+      <div class="tc-header">
+        <div class="tc-title">Strider-Class Assault Walker</div>
+        <div class="tc-class">HDC-W01 // HEAVY</div>
+      </div>
+      <div class="tc-body">
+        <p>Bipedal combat walker derived from reverse-engineered Strider biology. Armed with dual plasma projectors and a kinetic accelerator cannon. Optimized for multi-dimensional breach operations and sustained ground assault. Ceramic-composite shell rated for anomalous energy impacts.</p>
+        <div class="tc-specs">
+          <div class="tc-spec">Armament <span>PLASMA // KINETIC</span></div>
+          <div class="tc-spec">Class <span>HEAVY ASSAULT</span></div>
+          <div class="tc-spec">Origin <span>PSYCHOTRONICS DIV.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tc-header">
+        <div class="tc-title">Aperture Insertion Drone</div>
+        <div class="tc-class">HDC-D04 // RECON/STRIKE</div>
+      </div>
+      <div class="tc-body">
+        <p>Compact unmanned platform capable of slipping through the lunar dimensional aperture in under 0.8 seconds. Carries integrated surveillance arrays, directed EMP emitters, and precision micro-munitions. Primary tool for covert Earth-side intelligence gathering and targeted interdiction.</p>
+        <div class="tc-specs">
+          <div class="tc-spec">Speed <span>TRANS-APERTURE</span></div>
+          <div class="tc-spec">Payload <span>EMP // PRECISION</span></div>
+          <div class="tc-spec">Control <span>CORBENIC UPLINK</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tc-header">
+        <div class="tc-title">Narrative Insertion Unit (SCP-3922-A)</div>
+        <div class="tc-class">HDC-N // FICTION OPS</div>
+      </div>
+      <div class="tc-body">
+        <p>Specialized HDC soldier units capable of entering active fictional narratives via SCP-3922. Operating under a codified justice framework scaled to the source material's age rating, these units engage hostile characters, extract assets, and impose dimensional justice upon fictional criminals. Widely documented across recovered media.</p>
+        <div class="tc-specs">
+          <div class="tc-spec">Vector <span>SCP-3922</span></div>
+          <div class="tc-spec">Protocol <span>NARRATIVE JUSTICE</span></div>
+          <div class="tc-spec">Clearance <span>CAGNAZZO EXEMPT</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tc-header">
+        <div class="tc-title">Corbenic Artillery Platform</div>
+        <div class="tc-class">HDC-A09 // FIRE SUPPORT</div>
+      </div>
+      <div class="tc-body">
+        <p>Remote-controlled artillery emplacement capable of projecting high-yield dimensional ordinance through the lunar aperture with precision targeting up to 50km from insertion coordinates. Rarely deployed — its use constitutes a near-treaty-threshold action requiring Presidential authorization.</p>
+        <div class="tc-specs">
+          <div class="tc-spec">Range <span>50KM APERTURE-SIDE</span></div>
+          <div class="tc-spec">Auth <span>PRESIDENTIAL ONLY</span></div>
+          <div class="tc-spec">Yield <span>DIMENSIONAL-GRADE</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Armor Systems</h3>
+  <div class="grid-3" style="margin:20px 0">
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">HDC-ARM-01</div>
+      <div class="panel-title">Strider-Weave Combat Suit</div>
+      <p>Full-body exosuit constructed from Strider chitin composite layered over a titanium alloy frame. Provides full anomalous resistance, vacuum sealing for dimensional transit, and integrated threat-assessment HUD. Standard issue for all HDC ground operatives.</p>
+    </div>
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">HDC-ARM-02</div>
+      <div class="panel-title">Corbenic Phase Shielding</div>
+      <p>Distributed energy shielding system woven into HDC combat architecture. Generates a localised phase barrier capable of deflecting low-energy anomalous projectiles and conventional munitions up to 50mm. Recharge cycle: 8 seconds post-impact.</p>
+    </div>
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">HDC-ARM-03</div>
+      <div class="panel-title">Psychotronic Command Rig</div>
+      <p>Neural interface worn by Corbenic-side HDC operators for real-time remote control of drone and walker units on Earth-side. Enables sub-10ms reaction time across the dimensional aperture. Continuous use beyond 18 hours causes documented neurological side effects.</p>
+    </div>
+  </div>
+
+  <h3>Communications Infrastructure</h3>
+  <div class="grid-2" style="margin:20px 0">
+    <div class="panel panel-border">
+      <div class="panel-tag">UPLINK-01 // PRIMARY</div>
+      <div class="panel-title">Corbenic Dimensional Signal Array</div>
+      <p>A network of signal towers in Corbenic maintains a persistent quantum-entangled uplink through the lunar aperture. Offers zero-latency two-way communication between Corbenic Command and all active Earth-side drone assets. Encrypted with Perdition Committee-certified protocols. Effectively unjammable from our dimension.</p>
+    </div>
+    <div class="panel panel-border">
+      <div class="panel-tag">UPLINK-02 // LIAISON</div>
+      <div class="panel-title">SCP Foundation Treaty Channel</div>
+      <p>A dedicated, hardened communication channel established under Article IV of the Treaty of Cagnazzo for real-time coordination between the Initiative's Dimensional Intelligence division and SCP Foundation Site-19. All non-standard HDC deployment notifications are routed through this channel. Channel status: Active and monitored by both parties continuously.</p>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"><span>// COMMAND STRUCTURE · PERSONNEL</span></div>
+
+<!-- STRUCTURE -->
+<section id="structure">
+  <div class="sec-header">
+    <div class="sec-tag">ORGANIZATIONAL STRUCTURE</div>
+    <h2>Command <span>Structure</span></h2>
+    <div class="sec-sub">EXECUTIVE · JUDICIAL · MILITARY · INTELLIGENCE · RESEARCH</div>
+  </div>
+
+  <div class="grid-3" style="margin:24px 0">
+    <div class="panel panel-gold glow-hover">
+      <div class="panel-tag">EXECUTIVE</div>
+      <div class="panel-title">Office of the Eternal President</div>
+      <p>Commander-in-chief of the HDC and dictator of the colonies. Sole non-Cabal figure permitted to directly address JALAKÅRA. Mandatory annual humbling sessions administered by JALAKÅRA prevent authoritarianism.</p>
+    </div>
+    <div class="panel panel-gold glow-hover">
+      <div class="panel-tag">ADVISORY · RELIGIOUS</div>
+      <div class="panel-title">The Central Cabal</div>
+      <p>The other body permitted direct communication with JALAKÅRA. Ideological and spiritual core of the Initiative's theocratic governance. Advises the President on matters of divine significance.</p>
+    </div>
+    <div class="panel panel-gold glow-hover">
+      <div class="panel-tag">JUDICIAL</div>
+      <div class="panel-title">The Perdition Committee</div>
+      <p>Judges sins of the newly deceased arriving in Corbenic. Punishments and rewards require two-thirds majority vote. Known for direct institutional communication: <em>"Don't be a stinker."</em></p>
+    </div>
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">MILITARY</div>
+      <div class="panel-title">Humanity Defense Corps</div>
+      <p>Multi-dimensional security force. Monitors all jurisdictional Earth iterations. Deploys assets via lunar aperture. Conducts interventions in consensus reality and fictional narratives.</p>
+    </div>
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">RESEARCH &amp; DEVELOPMENT</div>
+      <div class="panel-title">Psychotronics Division</div>
+      <p>Designs all HDC drone units and remotely-operated weapons platforms. Maintains all aperture-capable hardware. Develops the neural interface rigs used by Corbenic-side operators.</p>
+    </div>
+    <div class="panel panel-border glow-hover">
+      <div class="panel-tag">INTELLIGENCE</div>
+      <div class="panel-title">Dimensional Intelligence</div>
+      <p>Handles monitoring of Earth MI-2N and all parallel iterations. Manages liaison communications with the SCP Foundation per Treaty of Cagnazzo. Tracks anomalous threats to humanity across dimensions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONNEL -->
+<section id="personnel">
+  <div class="sec-header">
+    <div class="sec-tag">PERSONNEL DOSSIERS — COMMAND STAFF</div>
+    <h2>Key <span>Personnel</span></h2>
+    <div class="sec-sub">ETERNAL PRESIDENT · HDC COMMAND · DIVISION LEADS</div>
+  </div>
+
+  <div class="pcards">
+    <div class="pc">
+      <div class="pc-rank">ETERNAL PRESIDENT · FOUNDER · COMMANDER-IN-CHIEF</div>
+      <div class="pc-name">Girard Sébastien Niang</div>
+      <div class="pc-div">Office of the President · Corbenic Executive</div>
+      <p>Born Dakar, Senegal (alternate timeline). PhD Particle Physics, University of Chicago. Former Site Director, Foundation Base-198. Activated SCP-3319 under Apollyon-class conditions, inadvertently founding the Initiative by teleporting Earth to Corbenic. Led the First Harvesting War to victory over 20 years. Accused of authoritarianism before JALAKÅRA's humbling sessions; accused of ineptitude after.</p>
+      <div class="qb">
+        "Dammit, it's been 14,000 years, and I'm still not over my coulrophobia!"
+        <cite>— President Niang · Re: SPC-993</cite>
+      </div>
+    </div>
+    <div class="pc">
+      <div class="pc-rank">GENERAL · HDC SENIOR COMMAND</div>
+      <div class="pc-name">Gen. Janet Spiegel</div>
+      <div class="pc-div">Humanity Defense Corps · Command Division</div>
+      <p>Former SCP Foundation researcher. Her death established the first confirmed contact between Corbenic and the living dimension — a pivotal event in Initiative-Foundation relations. Defected from the Foundation due to institutional conflicts involving her husband, Herman Spiegel. Now serves as one of the HDC's senior strategic commanders.</p>
+    </div>
+    <div class="pc">
+      <div class="pc-rank">COLONEL · HDC FIELD COMMAND</div>
+      <div class="pc-name">Col. James Henson</div>
+      <div class="pc-div">Humanity Defense Corps · Field Operations</div>
+      <p>Suffered severe psychological trauma from a Strider attack. Developed a distinctly sadistic operational attitude toward Initiative enemies. Known to break protocol to maximize damage. Blunt. Effective. Dangerous. Medical assessment: combat-functional, psychiatric clearance: conditional.</p>
+      <div class="qb">
+        "Still better than the fucking Striders."
+        <cite>— Col. Henson · Re: SPC-2922</cite>
+      </div>
+    </div>
+  </div>
+
+  <h3>Additional Personnel — HDC &amp; Initiative</h3>
+  <table class="dt">
+    <thead><tr><th>Name</th><th>Rank / Division</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Julie Niang</td><td>HDC Service</td><td>Relation to Eternal President.</td></tr>
+      <tr><td>Laureate Harald Jansen</td><td>Diplomatic / Academic</td><td>Title suggests scholarly or liaison function.</td></tr>
+      <tr><td>Dr. Kenneth Marsh</td><td>Medical / Research</td><td>Assignment classified.</td></tr>
+      <tr><td>Comdt. Helen Cahill</td><td>HDC Commandant</td><td>Active field command.</td></tr>
+      <tr><td>Agent Damien Groth</td><td>HDC Field Operative</td><td>Earth-side insertion specialist.</td></tr>
+      <tr><td>Archbishop Franz Melchett</td><td>Central Cabal</td><td>Religious administration; Cabal liaison.</td></tr>
+      <tr><td>Comdt. Patricia Delacroix</td><td>HDC Commandant</td><td>Active field command.</td></tr>
+      <tr><td>Col. Maria Dell</td><td>HDC Colonel</td><td>Active field command.</td></tr>
+      <tr><td>Comdt. Jonathan Lazaro</td><td>HDC Commandant</td><td>Active field command.</td></tr>
+      <tr><td>Sgt. George Gomez</td><td>HDC Sergeant</td><td>Ground operations.</td></tr>
+      <tr><td>Bishop Ipatiev</td><td>Central Cabal</td><td>Religious administration.</td></tr>
+      <tr><td>Dr. Zachary Cho</td><td>Research Division</td><td>Assignment classified.</td></tr>
+      <tr><td>Col. Ephraim Iverson</td><td>HDC Colonel</td><td>Active field command.</td></tr>
+      <tr><td>Sgt. Katrina Valdez</td><td>HDC Sergeant</td><td>Ground operations.</td></tr>
+      <tr><td>Malikir Tsoh</td><td>HDC</td><td>Role undocumented.</td></tr>
+      <tr><td>Jillian Goldthwaite</td><td>HDC</td><td>Role undocumented.</td></tr>
+      <tr><td>Sharron Faelin</td><td>HDC</td><td>Role undocumented.</td></tr>
+      <tr><td>Rachel Doppler</td><td>HDC</td><td>Role undocumented.</td></tr>
+      <tr><td>Lyndon B. Johnson</td><td>Undocumented</td><td>Yes, that one.</td></tr>
+      <tr><td>Isaiah Henderson †</td><td>Deceased — Postmortem Communication</td><td>"FUCK YOU — STRONG LETTER TO FOLLOW."</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="div-line"><span>// SCP CROSS-REFERENCES · DOCUMENTATION</span></div>
+
+<!-- SCPS -->
+<section id="scps">
+  <div class="sec-header">
+    <div class="sec-tag">RELEVANT SCP DOCUMENTATION</div>
+    <h2>Cross-Reference <span>Index</span></h2>
+    <div class="sec-sub">PRIMARY ARTICLES · FIELD ENCOUNTERS · TREATY DOCUMENTATION</div>
+  </div>
+
+  <div class="scp-list">
+    <div class="scp-item">
+      <span class="scp-num">☽ SCP-2922</span>
+      <span class="scp-body">Primary Initiative document. Describes Corbenic (SCP-2922-C) and the extradimensional afterlife. First contact established through the death of Janet Spiegel. <em>Col. Henson: "Still better than the fucking Striders."</em></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-2578</span>
+      <span class="scp-body">First confirmed Initiative action in our dimension. HDC used SCP-2578-D to assassinate Oriel Leger, CEO of Investigation into Esoteric Ritual Services. Constitutes the Initiative's opening act of contact with mainstream Foundation operations.</span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-3100</span>
+      <span class="scp-body">Perdition Committee recruitment flyer encountered in our dimension. <em>"Many have violently doubted the existence of Corbenic. We call those people, 'stinkers.' It has a lot less syllables than 'Class-H Purgatorial Candidate.' Don't be a stinker!"</em></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-3319</span>
+      <span class="scp-body">The experimental planetary relocation device that Niang activated to teleport Earth to Corbenic. Origin artifact of the entire Three Moons Initiative canon. Current containment status: redundant — Earth cannot be moved again.</span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">☽ SCP-3922</span>
+      <span class="scp-body">A cylindrical object engraved with three moons. When placed near a screen playing fiction, SCP-3922-A (HDC Narrative Insertion Units) enter the narrative and dispense justice per age rating and crime severity. Primary vector of Initiative fictional-narrative operations.</span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-4587</span>
+      <span class="scp-body">Contains an Initiative communication: <em>"TotleighSoft BECAUSE COMPUTERS! are being regert thes sensles distrucshin. Ples taek this coopon for freee gouldfish at pets mart in compunsashn."</em></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-4839</span>
+      <span class="scp-body">JALAKÅRA quote on record: <em>"They had it coming."</em></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">☽ SCP-4922</span>
+      <span class="scp-body">HDC Operational Codename: <strong>"MASTER OF PUPPETS."</strong></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-5298</span>
+      <span class="scp-body">HDC Operational Codename: <strong>"KRAMPUSJAEGER."</strong></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-5318</span>
+      <span class="scp-body">"Los Ojos de Mi Padre" — The Eyes of My Father.</span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SPC-993</span>
+      <span class="scp-body">President Niang on record: <em>"Dammit, it's been 14,000 years, and I'm still not over my coulrophobia!"</em></span>
+    </div>
+    <div class="scp-item">
+      <span class="scp-num">SCP-2718-J</span>
+      <span class="scp-body">Postmortem communication from Initiative-adjacent individual Isaiah Henderson: <em>"FUCK YOU — STRONG LETTER TO FOLLOW."</em></span>
+    </div>
+  </div>
+
+  <div class="warn">
+    <div class="wi">◈ FIELD DIRECTIVE</div>
+    <p>All personnel encountering SCP-3922-A instances, HDC drone assets, or direct Initiative communication are to treat contact as an Orange-level event. Do not engage Humanity Defense Corps units without Director-level Foundation authorization. All interactions logged and transmitted to Site-19 within 24 hours per Treaty of Cagnazzo, Article VII.</p>
+  </div>
+</section>
+
+<!-- FOOTNOTES -->
+<div class="fns" id="footnotes">
+  <div class="sec-tag" style="margin-bottom:20px">REFERENCE NOTES</div>
+  <div class="fn"><span class="fn-n">01</span><span>"Three Moons Initiative" and "☽☽☽ Initiative" are fully interchangeable in all Foundation documentation.</span></div>
+  <div class="fn"><span class="fn-n">02</span><span>"Durakh-Naùu" — rare; pejorative. Context and origin unknown. Believed to derive from a non-human or adversarial dimensional source.</span></div>
+  <div class="fn"><span class="fn-n">03</span><span>The designation "☽☽ Initiative" was used until the Third Harvesting War, after which the third moon was incorporated into the name and insignia.</span></div>
+  <div class="fn"><span class="fn-n">04</span><span>Original name: "Lunar Dawn Initiative." Changed following the Second Harvesting War; full circumstances classified above current clearance.</span></div>
+  <div class="fn"><span class="fn-n">05</span><span>Initiative operations within fictional narratives enacted via SCP-3922. Scope of fictional-universe jurisdiction under ongoing investigation.</span></div>
+  <div class="fn"><span class="fn-n">06</span><span>Our planet is designated "Multiversal Iteration 2N" in Initiative records. Total number of parallel iterations under Initiative jurisdiction unconfirmed.</span></div>
+  <div class="fn"><span class="fn-n">07</span><span>The title "Eternal President" is purely honorific. An election is formally scheduled for September of the year 3960.</span></div>
+  <div class="fn"><span class="fn-n">08</span><span>All treaty-relevant incidents reported to Site-19 in our specific timeline. Counterpart sites in alternate iterations may hold different treaty relationships.</span></div>
+</div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <span>☽☽☽</span>
+      THREE MOONS INITIATIVE
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text2);letter-spacing:.2em;margin-top:4px">GOI-4019 · CORBENIC COMMAND · DIMENSIONAL OPERATIONS</div>
+    </div>
+    <div class="footer-links">
+      <a href="#overview">Overview</a>
+      <a href="#origins">Origins</a>
+      <a href="#jalakara">JALAKÅRA</a>
+      <a href="#arsenal">Arsenal</a>
+      <a href="#personnel">Personnel</a>
+      <a href="#scps">Cross-Refs</a>
+    </div>
+    <div class="footer-right">
+      TREATY OF CAGNAZZO: ACTIVE<br>
+      CORBENIC UPLINK: SECURE<br>
+      <span style="color:var(--text2);font-size:8px;letter-spacing:.1em">Content from SCP Foundation Wiki by daveyoufool · CC BY-SA 3.0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CLOCK
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getUTCHours()).padStart(2,'0');
+  const m=String(now.getUTCMinutes()).padStart(2,'0');
+  const s=String(now.getUTCSeconds()).padStart(2,'0');
+  const el=document.getElementById('clk');
+  if(el)el.textContent=`${h}:${m}:${s} UTC`;
+}
+updateClock();setInterval(updateClock,1000);
+
+// STARFIELD with green-tinted Corbenic stars
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}rsz();addEventListener('resize',rsz);
+
+const stars=Array.from({length:400},()=>({
+  x:Math.random(),y:Math.random(),
+  r:Math.random()*1.4+0.15,
+  b:Math.random(),
+  ts:0.002+Math.random()*0.007,
+  to:Math.random()*Math.PI*2,
+  type:Math.random()<0.07?'green':Math.random()<0.04?'gold':'white'
+}));
+
+let t=0;
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  t+=0.016;
+  for(const s of stars){
+    const a=0.15+0.7*((Math.sin(t*s.ts*60+s.to)+1)/2)*s.b;
+    cx.beginPath();
+    cx.arc(s.x*cv.width,s.y*cv.height,s.r,0,Math.PI*2);
+    const col=s.type==='green'?`rgba(120,200,140,${a.toFixed(2)})`:
+              s.type==='gold'?`rgba(200,160,60,${a.toFixed(2)})`:
+              `rgba(192,212,232,${a.toFixed(2)})`;
+    cx.fillStyle=col;
+    cx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+// Active nav highlight on scroll
+const sections=document.querySelectorAll('section[id],div[id="footnotes"]');
+const navLinks=document.querySelectorAll('.nav-links a');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navLinks.forEach(a=>{
+        a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id);
+      });
+    }
+  });
+},{threshold:0.3});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
